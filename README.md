@@ -1,4 +1,4 @@
-# sms_geo
+# rankGap
 
 [![Gem Version](https://img.shields.io/gem/v/sms_geo.svg?style=flat)](https://rubygems.org/gems/sms_geo)
 [![Build Status](https://github.com/Casecommons/sms_geo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Casecommons/sms_geo/actions/workflows/ci.yml)
