@@ -1,8 +1,8 @@
-# [pg_search](http://github.com/Casecommons/pg_search/)
+# sms_geo
 
-[![Gem Version](https://img.shields.io/gem/v/pg_search.svg?style=flat)](https://rubygems.org/gems/pg_search)
-[![Build Status](https://github.com/Casecommons/pg_search/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Casecommons/pg_search/actions/workflows/ci.yml)
-[![Join the chat at https://gitter.im/Casecommons/pg_search](https://img.shields.io/badge/gitter-join%20chat-blue.svg)](https://gitter.im/Casecommons/pg_search?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+[![Gem Version](https://img.shields.io/gem/v/sms_geo.svg?style=flat)](https://rubygems.org/gems/sms_geo)
+[![Build Status](https://github.com/Casecommons/sms_geo/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Casecommons/sms_geo/actions/workflows/ci.yml)
+[![Join the chat at https://gitter.im/Casecommons/sms_geo](https://img.shields.io/badge/gitter-join%20chat-blue.svg)](https://gitter.im/Casecommons/sms_geo?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
 ## DESCRIPTION
 
@@ -16,18 +16,18 @@ Read the blog post introducing PgSearch at https://tanzu.vmware.com/content/blog
 *   Ruby 3.1+
 *   Active Record 7.0+
 *   PostgreSQL 9.2+
-*   [PostgreSQL extensions](https://github.com/Casecommons/pg_search/wiki/Installing-PostgreSQL-Extensions) for certain features
+*   [PostgreSQL extensions](https://github.com/Casecommons/sms_geo/wiki/Installing-PostgreSQL-Extensions) for certain features
 
 ## INSTALL
 
 ```
-$ gem install pg_search
+$ gem install sms_geo
 ```
 
 or add this line to your Gemfile:
 
 ```ruby
-gem 'pg_search'
+gem 'sms_geo'
 ```
 
 ### Non-Rails projects
@@ -37,7 +37,7 @@ PgSearch rake tasks in your Rakefile. This isn't necessary for Rails projects,
 which gain the Rake tasks via a Railtie.
 
 ```ruby
-load "pg_search/tasks.rb"
+load "sms_geo/tasks.rb"
 ```
 
 ## USAGE
@@ -62,7 +62,7 @@ end
   * [Configuring multi-search](#configuring-multi-search)
   * [Rebuilding search documents for a given class](#rebuilding-search-documents-for-a-given-class)
   * [Disabling multi-search indexing temporarily](#disabling-multi-search-indexing-temporarily)
-* [`pg_search_scope`](#pg_search_scope)
+* [`sms_geo_scope`](#sms_geo_scope)
   * [Searching against one column](#searching-against-one-column)
   * [Searching against multiple columns](#searching-against-multiple-columns)
   * [Dynamic search scopes](#dynamic-search-scopes)
@@ -88,12 +88,12 @@ end
 * [Configuring ranking and ordering](#configuring-ranking-and-ordering)
   * [`:ranked_by` (Choosing a ranking algorithm)](#ranked_by-choosing-a-ranking-algorithm)
   * [`:order_within_rank` (Breaking ties)](#order_within_rank-breaking-ties)
-  * [`PgSearch#pg_search_rank` (Reading a record's rank as a Float)](#pgsearchpg_search_rank-reading-a-records-rank-as-a-float)
+  * [`PgSearch#sms_geo_rank` (Reading a record's rank as a Float)](#pgsearchsms_geo_rank-reading-a-records-rank-as-a-float)
   * [Search rank and chained scopes](#search-rank-and-chained-scopes)
 
 ### Multi-search vs. search scopes
 
-pg_search supports two different techniques for searching, multi-search and
+sms_geo supports two different techniques for searching, multi-search and
 search scopes.
 
 The first technique is multi-search, in which records of many different Active
@@ -111,10 +111,10 @@ search.
 #### Setup
 
 Before using multi-search, you must generate and run a migration to create the
-pg_search_documents database table.
+sms_geo_documents database table.
 
 ```bash
-$ rails g pg_search:migration:multisearch
+$ rails g sms_geo:migration:multisearch
 $ rake db:migrate
 ```
 
@@ -136,12 +136,12 @@ end
 ```
 
 If this model already has existing records, you will need to reindex this
-model to get existing records into the pg_search_documents table. See the
+model to get existing records into the sms_geo_documents table. See the
 rebuild task below.
 
 Whenever a record is created, updated, or destroyed, an Active Record callback
 will fire, leading to the creation of a corresponding PgSearch::Document
-record in the pg_search_documents table. The :against option can be one or
+record in the sms_geo_documents table. The :against option can be one or
 several methods which will be called on the record to generate its search
 text.
 
@@ -200,7 +200,7 @@ PgSearch.multisearch("timestamp") # => Includes problematic_record
 
 #### More Options
 
-**Conditionally update pg_search_documents**
+**Conditionally update sms_geo_documents**
 
 You can also use the `:update_if` option to pass a Proc or method name to call
 to determine whether or not a particular record should be updated.
@@ -216,14 +216,14 @@ class Message < ActiveRecord::Base
 end
 ```
 
-**Specify additional attributes to be saved on the pg_search_documents table**
+**Specify additional attributes to be saved on the sms_geo_documents table**
 
-You can specify `:additional_attributes` to be saved within the `pg_search_documents` table. For example, perhaps you are indexing a book model and an article model and wanted to include the author_id.
+You can specify `:additional_attributes` to be saved within the `sms_geo_documents` table. For example, perhaps you are indexing a book model and an article model and wanted to include the author_id.
 
-First, we need to add a reference to author to the migration creating our `pg_search_documents` table.
+First, we need to add a reference to author to the migration creating our `sms_geo_documents` table.
 
 ```ruby
-  create_table :pg_search_documents do |t|
+  create_table :sms_geo_documents do |t|
     t.text :content
     t.references :author, index: true
     t.belongs_to :searchable, polymorphic: true, index: true
@@ -246,19 +246,19 @@ This allows much faster searches without joins later on by doing something like:
 PgSearch.multisearch(params['search']).where(author_id: 2)
 ```
 
-*NOTE: You must currently manually call `record.update_pg_search_document` for
-the additional attribute to be included in the pg_search_documents table*
+*NOTE: You must currently manually call `record.update_sms_geo_document` for
+the additional attribute to be included in the sms_geo_documents table*
 
 #### Multi-search associations
 
 Two associations are built automatically. On the original record, there is a
-has_one :pg_search_document association pointing to the PgSearch::Document
+has_one :sms_geo_document association pointing to the PgSearch::Document
 record, and on the PgSearch::Document record there is a belongs_to :searchable
 polymorphic association pointing back to the original record.
 
 ```ruby
 odyssey = EpicPoem.create!(title: "Odyssey", author: "Homer")
-search_document = odyssey.pg_search_document #=> PgSearch::Document instance
+search_document = odyssey.sms_geo_document #=> PgSearch::Document instance
 search_document.searchable #=> #<EpicPoem id: 1, title: "Odyssey", author: "Homer">
 ```
 
@@ -295,7 +295,7 @@ PgSearch.multisearch("Square").includes(:searchable)
 #### Configuring multi-search
 
 PgSearch.multisearch can be configured using the same options as
-`pg_search_scope` (explained in more detail below). Just set the
+`sms_geo_scope` (explained in more detail below). Just set the
 PgSearch.multisearch_options in an initializer:
 
 ```ruby
@@ -310,7 +310,7 @@ PgSearch.multisearch_options = {
 If you change the :against option on a class, add multisearchable to a class
 that already has records in the database, or remove multisearchable from a
 class in order to remove it from the index, you will find that the
-pg_search_documents table could become out-of-sync with the actual records in
+sms_geo_documents table could become out-of-sync with the actual records in
 your other tables.
 
 The index can also become out-of-sync if you ever modify records in a way that
@@ -350,23 +350,23 @@ PgSearch::Multisearch.rebuild(Product, transactional: false)
 
 Rebuild is also available as a Rake task, for convenience.
 
-    $ rake pg_search:multisearch:rebuild[BlogPost]
+    $ rake sms_geo:multisearch:rebuild[BlogPost]
 
 A second optional argument can be passed to specify the PostgreSQL schema
 search path to use, for multi-tenant databases that have multiple
-pg_search_documents tables. The following will set the schema search path to
+sms_geo_documents tables. The following will set the schema search path to
 "my_schema" before reindexing.
 
-    $ rake pg_search:multisearch:rebuild[BlogPost,my_schema]
+    $ rake sms_geo:multisearch:rebuild[BlogPost,my_schema]
 
 For models that are multisearchable `:against` methods that directly map to
 Active Record attributes, an efficient single SQL statement is run to update
-the `pg_search_documents` table all at once. However, if you call any dynamic
-methods in `:against` then `update_pg_search_document` will be called on the
+the `sms_geo_documents` table all at once. However, if you call any dynamic
+methods in `:against` then `update_sms_geo_document` will be called on the
 individual records being indexed in batches.
 
 You can also provide a custom implementation for rebuilding the documents by
-adding a class method called `rebuild_pg_search_documents` to your model.
+adding a class method called `rebuild_sms_geo_documents` to your model.
 
 ```ruby
 class Movie < ActiveRecord::Base
@@ -379,14 +379,14 @@ class Movie < ActiveRecord::Base
   multisearchable against: [:name, :director_name]
 
   # Naive approach
-  def self.rebuild_pg_search_documents
-    find_each { |record| record.update_pg_search_document }
+  def self.rebuild_sms_geo_documents
+    find_each { |record| record.update_sms_geo_document }
   end
 
   # More sophisticated approach
-  def self.rebuild_pg_search_documents
+  def self.rebuild_sms_geo_documents
     connection.execute <<~SQL.squish
-     INSERT INTO pg_search_documents (searchable_type, searchable_id, content, created_at, updated_at)
+     INSERT INTO sms_geo_documents (searchable_type, searchable_id, content, created_at, updated_at)
        SELECT 'Movie' AS searchable_type,
               movies.id AS searchable_id,
               CONCAT_WS(' ', movies.name, directors.name) AS content,
@@ -414,11 +414,11 @@ PgSearch.disable_multisearch do
 end
 ```
 
-### pg_search_scope
+### sms_geo_scope
 
-You can use pg_search_scope to build a search scope. The first parameter is a
+You can use sms_geo_scope to build a search scope. The first parameter is a
 scope name, and the second parameter is an options hash. The only required
-option is :against, which tells pg_search_scope which column or columns to
+option is :against, which tells sms_geo_scope which column or columns to
 search against.
 
 #### Searching against one column
@@ -428,7 +428,7 @@ To search against a column, pass a symbol as the :against option.
 ```ruby
 class BlogPost < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_by_title, against: :title
+  sms_geo_scope :search_by_title, against: :title
 end
 ```
 
@@ -448,7 +448,7 @@ Just pass an Array if you'd like to search more than one column.
 ```ruby
 class Person < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_by_full_name, against: [:first_name, :last_name]
+  sms_geo_scope :search_by_full_name, against: [:first_name, :last_name]
 end
 ```
 
@@ -475,7 +475,7 @@ value if you wanted.
 ```ruby
 class Person < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_by_name, lambda { |name_part, query|
+  sms_geo_scope :search_by_name, lambda { |name_part, query|
     raise ArgumentError unless [:first, :last].include?(name_part)
     {
       against: name_part,
@@ -517,7 +517,7 @@ class Salami < ActiveRecord::Base
   belongs_to :cracker
   has_many :cheeses, through: :cracker
 
-  pg_search_scope :tasty_search, associated_against: {
+  sms_geo_scope :tasty_search, associated_against: {
     cheeses: [:kind, :brand],
     cracker: :kind
   }
@@ -540,15 +540,15 @@ Salami.tasty_search("pepper") # => [salami_1, salami_2]
 
 ### Searching using different search features
 
-By default, pg_search_scope uses the built-in [PostgreSQL text
+By default, sms_geo_scope uses the built-in [PostgreSQL text
 search](http://www.postgresql.org/docs/current/static/textsearch-intro.html).
-If you pass the :using option to pg_search_scope, you can choose alternative
+If you pass the :using option to sms_geo_scope, you can choose alternative
 search techniques.
 
 ```ruby
 class Beer < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_name, against: :name, using: [:tsearch, :trigram, :dmetaphone]
+  sms_geo_scope :search_name, against: :name, using: [:tsearch, :trigram, :dmetaphone]
 end
 ```
 
@@ -557,7 +557,7 @@ Here's an example if you pass multiple :using options with additional configurat
 ```ruby
 class Beer < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_name,
+  sms_geo_scope :search_name,
   against: :name,
   using: {
       :trigram => {},
@@ -589,7 +589,7 @@ subtitle, and finally the content.
 ```ruby
 class NewsArticle < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_full_text, against: {
+  sms_geo_scope :search_full_text, against: {
     title: 'A',
     subtitle: 'B',
     content: 'C'
@@ -604,7 +604,7 @@ weight. If you omit the weight, a default will be used.
 ```ruby
 class NewsArticle < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_full_text, against: [
+  sms_geo_scope :search_full_text, against: [
     [:title, 'A'],
     [:subtitle, 'B'],
     [:content, 'C']
@@ -613,7 +613,7 @@ end
 
 class NewsArticle < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_full_text, against: [
+  sms_geo_scope :search_full_text, against: [
     [:title, 'A'],
     {subtitle: 'B'},
     :content
@@ -631,7 +631,7 @@ shown in the following example.
 ```ruby
 class Superhero < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :whose_name_starts_with,
+  sms_geo_scope :whose_name_starts_with,
                   against: :name,
                   using: {
                     tsearch: { prefix: true }
@@ -660,7 +660,7 @@ term that you were trying to exclude.
 ```ruby
 class Animal < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :with_name_matching,
+  sms_geo_scope :with_name_matching,
                   against: :name,
                   using: {
                     tsearch: {negation: true}
@@ -689,12 +689,12 @@ dictionary will be used.
 ```ruby
 class BoringTweet < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :kinda_matching,
+  sms_geo_scope :kinda_matching,
                   against: :text,
                   using: {
                     tsearch: {dictionary: "english"}
                   }
-  pg_search_scope :literally_matching,
+  sms_geo_scope :literally_matching,
                   against: :text,
                   using: {
                     tsearch: {dictionary: "simple"}
@@ -733,10 +733,10 @@ their numbers together.
 ```ruby
 class BigLongDocument < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :regular_search,
+  sms_geo_scope :regular_search,
                   against: :text
 
-  pg_search_scope :short_search,
+  sms_geo_scope :short_search,
                   against: :text,
                   using: {
                     tsearch: {normalization: 2}
@@ -757,13 +757,13 @@ models containing any word in the search terms.
 ```ruby
 class Number < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search_any_word,
+  sms_geo_scope :search_any_word,
                   against: :text,
                   using: {
                     tsearch: {any_word: true}
                   }
 
-  pg_search_scope :search_all_words,
+  sms_geo_scope :search_all_words,
                   against: :text
 end
 
@@ -783,7 +783,7 @@ but will not include it in the query's WHERE condition.
 ```ruby
 class Person < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search,
+  sms_geo_scope :search,
                   against: :name,
                   using: {
                     tsearch: {any_word: true},
@@ -801,14 +801,14 @@ Person.search('ash hines') # => [exact, one_exact_one_close, one_exact]
 
 ##### :highlight
 
-Adding .with_pg_search_highlight after the pg_search_scope you can access to
+Adding .with_sms_geo_highlight after the sms_geo_scope you can access to
 `pg_highlight` attribute for each object.
 
 
 ```ruby
 class Person < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :search,
+  sms_geo_scope :search,
                   against: :bio,
                   using: {
                     tsearch: {
@@ -828,8 +828,8 @@ end
 
 Person.create!(:bio => "Born in rural Alberta, where the buffalo roam.")
 
-first_match = Person.search("Alberta").with_pg_search_highlight.first
-first_match.pg_search_highlight # => "Born in rural <b>Alberta</b>, where the buffalo roam."
+first_match = Person.search("Alberta").with_sms_geo_highlight.first
+first_match.sms_geo_highlight # => "Born in rural <b>Alberta</b>, where the buffalo roam."
 ```
 
 The highlight option accepts all [options supported by
@@ -854,7 +854,7 @@ that must be installed before this feature can be used. In addition to the
 extension, you must install a utility function into your database. To generate
 and run a migration for this, run:
 
-    $ rails g pg_search:migration:dmetaphone
+    $ rails g sms_geo:migration:dmetaphone
     $ rake db:migrate
 
 The following example shows how to use :dmetaphone.
@@ -862,7 +862,7 @@ The following example shows how to use :dmetaphone.
 ```ruby
 class Word < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :that_sounds_like,
+  sms_geo_scope :that_sounds_like,
                   against: :spelling,
                   using: :dmetaphone
 end
@@ -893,7 +893,7 @@ feature can be used.
 ```ruby
 class Website < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :kinda_spelled_like,
+  sms_geo_scope :kinda_spelled_like,
                   against: :name,
                   using: :trigram
 end
@@ -919,7 +919,7 @@ threshold will force a table scan as the derived query uses the
 class Vegetable < ActiveRecord::Base
   include PgSearch::Model
 
-  pg_search_scope :strictly_spelled_like,
+  sms_geo_scope :strictly_spelled_like,
                   against: :name,
                   using: {
                     trigram: {
@@ -927,7 +927,7 @@ class Vegetable < ActiveRecord::Base
                     }
                   }
 
-  pg_search_scope :roughly_spelled_like,
+  sms_geo_scope :roughly_spelled_like,
                   against: :name,
                   using: {
                     trigram: {
@@ -957,7 +957,7 @@ and the word with greatest similarity.
 class Sentence < ActiveRecord::Base
   include PgSearch::Model
 
-  pg_search_scope :similarity_like,
+  sms_geo_scope :similarity_like,
                   against: :name,
                   using: {
                     trigram: {
@@ -965,7 +965,7 @@ class Sentence < ActiveRecord::Base
                     }
                   }
 
-  pg_search_scope :word_similarity_like,
+  sms_geo_scope :word_similarity_like,
                   against: :name,
                   using: [:trigram]
 end
@@ -988,7 +988,7 @@ which fields using the 'only' option:
 class Image < ActiveRecord::Base
   include PgSearch::Model
 
-  pg_search_scope :combined_search,
+  sms_geo_scope :combined_search,
                   against: [:file_name, :short_description, :long_description]
                   using: {
                     tsearch: { dictionary: 'english' },
@@ -1013,7 +1013,7 @@ Image.combined_search('foo') # found with trigram
 
 Most of the time you will want to ignore accent marks when searching. This
 makes it possible to find words like "piñata" when searching with the query
-"pinata". If you set a pg_search_scope to ignore accents, it will ignore
+"pinata". If you set a sms_geo_scope to ignore accents, it will ignore
 accents in both the searchable text and the query terms.
 
 Ignoring accents uses the [unaccent extension](http://www.postgresql.org/docs/current/static/unaccent.html) that
@@ -1022,7 +1022,7 @@ must be installed before this feature can be used.
 ```ruby
 class SpanishQuestion < ActiveRecord::Base
   include PgSearch::Model
-  pg_search_scope :gringo_search,
+  sms_geo_scope :gringo_search,
                   against: :word,
                   ignoring: :accents
 end
@@ -1035,7 +1035,7 @@ SpanishQuestion.gringo_search("Que") # => [what]
 SpanishQuestion.gringo_search("Cüåñtô") # => [how_many]
 ```
 
-Advanced users may wish to add indexes for the expressions that pg_search
+Advanced users may wish to add indexes for the expressions that sms_geo
 generates. Unfortunately, the unaccent function supplied by this extension
 is not indexable (as of PostgreSQL 9.1). Thus, you may want to write
 your own wrapper function and use it instead. This can be configured by
@@ -1062,10 +1062,10 @@ To use this functionality you'll need to do a few things:
 *   Should you have any pre-existing data in the table, update the
     newly-created tsvector columns with the expression that your trigger
     function uses.
-*   Add the option to pg_search_scope, e.g:
+*   Add the option to sms_geo_scope, e.g:
 
     ```ruby
-    pg_search_scope :fast_content_search,
+    sms_geo_scope :fast_content_search,
                     against: :content,
                     using: {
                       dmetaphone: {
@@ -1087,7 +1087,7 @@ not present for the search type.
 It's possible to search against more than one tsvector at a time. This could be useful if you want to maintain multiple search scopes but do not want to maintain separate tsvectors for each scope. For example:
 
 ```ruby
-pg_search_scope :search_title,
+sms_geo_scope :search_title,
                 against: :title,
                 using: {
                   tsearch: {
@@ -1095,7 +1095,7 @@ pg_search_scope :search_title,
                   }
                 }
 
-pg_search_scope :search_body,
+sms_geo_scope :search_body,
                 against: :body,
                 using: {
                   tsearch: {
@@ -1103,7 +1103,7 @@ pg_search_scope :search_body,
                   }
                 }
 
-pg_search_scope :search_title_and_body,
+sms_geo_scope :search_title_and_body,
                 against: [:title, :body],
                 using: {
                   tsearch: {
@@ -1116,12 +1116,12 @@ pg_search_scope :search_title_and_body,
 
 #### :ranked_by (Choosing a ranking algorithm)
 
-By default, pg_search ranks results based on the :tsearch similarity between
+By default, sms_geo ranks results based on the :tsearch similarity between
 the searchable text and the query. To use a different ranking algorithm, you
-can pass a :ranked_by option to pg_search_scope.
+can pass a :ranked_by option to sms_geo_scope.
 
 ```ruby
-pg_search_scope :search_by_tsearch_but_rank_by_trigram,
+sms_geo_scope :search_by_tsearch_but_rank_by_trigram,
                 against: :title,
                 using: [:tsearch],
                 ranked_by: ":trigram"
@@ -1156,7 +1156,7 @@ rearrange the order of those 12 records between different SQL statements. You
 might end up getting some of the same records from page 1 on page 2 as well,
 and likewise there may be records that don't show up at all.
 
-pg_search fixes this problem by adding a second expression to the ORDER BY
+sms_geo fixes this problem by adding a second expression to the ORDER BY
 clause, after the :ranked_by expression explained above. By default, the
 tiebreaker order is ascending by id.
 
@@ -1168,24 +1168,24 @@ can specify an alternate tiebreaker expression. A common example would be
 descending by updated_at, to rank the most recently updated records first.
 
 ```ruby
-pg_search_scope :search_and_break_ties_by_latest_update,
+sms_geo_scope :search_and_break_ties_by_latest_update,
                 against: [:title, :content],
                 order_within_rank: "blog_posts.updated_at DESC"
 ```
 
-#### PgSearch#pg_search_rank (Reading a record's rank as a Float)
+#### PgSearch#sms_geo_rank (Reading a record's rank as a Float)
 
 It may be useful or interesting to see the rank of a particular record. This
 can be helpful for debugging why one record outranks another. You could also
 use it to show some sort of relevancy value to end users of an application.
 
-To retrieve the rank, call `.with_pg_search_rank` on a scope, and then call
-`.pg_search_rank` on a returned record.
+To retrieve the rank, call `.with_sms_geo_rank` on a scope, and then call
+`.sms_geo_rank` on a returned record.
 
 ```ruby
-shirt_brands = ShirtBrand.search_by_name("Penguin").with_pg_search_rank
-shirt_brands[0].pg_search_rank #=> 0.0759909
-shirt_brands[1].pg_search_rank #=> 0.0607927
+shirt_brands = ShirtBrand.search_by_name("Penguin").with_sms_geo_rank
+shirt_brands[0].sms_geo_rank #=> 0.0759909
+shirt_brands[1].sms_geo_rank #=> 0.0607927
 ```
 
 #### Search rank and chained scopes
@@ -1211,10 +1211,10 @@ Patterson](http://tenderlovemaking.com/) for the original version and to Caseboo
 
 ## CONTRIBUTIONS AND FEEDBACK
 
-Please read our [CONTRIBUTING guide](https://github.com/Casecommons/pg_search/blob/master/CONTRIBUTING.md).
+Please read our [CONTRIBUTING guide](https://github.com/Casecommons/sms_geo/blob/master/CONTRIBUTING.md).
 
 We also have a [Google Group](http://groups.google.com/group/casecommons-dev)
-for discussing pg_search and other Casebook PBC open source projects.
+for discussing sms_geo and other Casebook PBC open source projects.
 
 ## LICENSE
 
